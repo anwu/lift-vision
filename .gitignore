@@ -1,0 +1,21 @@
+# Environment & secrets
+.env
+.env.*
+!.env.example
+
+# Python & Node environments
+.venv/
+venv/
+__pycache__/
+*.pyc
+node_modules/
+dist/
+*.tsbuildinfo
+
+# Local video proxies & analysis JSONs
+data/*
+!data/.gitignore
+
+# OS & editor artifacts
+.DS_Store
+Thumbs.db
