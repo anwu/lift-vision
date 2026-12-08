@@ -95,6 +95,7 @@ export function App() {
   );
 
   const [railCollapsed, setRailCollapsed] = useState(false);
+  const [mobileDrawerOpen, setMobileDrawerOpen] = useState(false);
   const [railView, setRailView] = useState<RailViewMode>("lift");
   const [uploadOpen, setUploadOpen] = useState(false);
   const [uploadError, setUploadError] = useState<string | null>(null);
@@ -348,10 +349,24 @@ export function App() {
 
   const handleSelectAttempt = useCallback(
     (id: string) => {
+      setMobileDrawerOpen(false);
       if (activeLift?.id === id && state.status === "ready") return;
       void loadDetail(id, lifts, compareLift);
     },
     [activeLift?.id, state.status, loadDetail, lifts, compareLift],
+  );
+
+  const handleStepLift = useCallback(
+    (delta: -1 | 1) => {
+      if (displayedLifts.length <= 1) return;
+      const currIdx = displayedLifts.findIndex((l) => l.id === activeLift?.id);
+      const nextIdx =
+        currIdx < 0
+          ? 0
+          : (currIdx + delta + displayedLifts.length) % displayedLifts.length;
+      handleSelectAttempt(displayedLifts[nextIdx].id);
+    },
+    [displayedLifts, activeLift?.id, handleSelectAttempt],
   );
 
   const handleSelectSingleAngle = useCallback(
@@ -832,6 +847,11 @@ export function App() {
       if (e.metaKey || e.ctrlKey || e.altKey) return;
 
       if (e.key === "Escape") {
+        if (mobileDrawerOpen) {
+          e.preventDefault();
+          setMobileDrawerOpen(false);
+          return;
+        }
         if (isCalibrating) {
           e.preventDefault();
           setIsCalibrating(false);
@@ -926,6 +946,7 @@ export function App() {
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     uploadOpen,
+    mobileDrawerOpen,
     isCalibrating,
     displayedLifts,
     activeLift,
@@ -1015,11 +1036,14 @@ export function App() {
               isCalibrating={isCalibrating}
               isRetracking={state.status === "retracking"}
               railCollapsed={railCollapsed}
+              liftCount={displayedLifts.length}
               compareActive={compareOpen || Boolean(compareLift)}
               unitSystem={unitSystem}
               velocityUnit={velocityUnit}
               defaultPlateDiameterMm={studioConfig.plateDiameterMm}
               onExpandRail={() => setRailCollapsed(false)}
+              onOpenMobileDrawer={() => setMobileDrawerOpen(true)}
+              onStepLift={handleStepLift}
               onSelectSingleAngle={handleSelectSingleAngle}
               onSelectDualPrimary={handleSelectDualPrimary}
               onToggleDual={handleToggleDual}
@@ -1063,6 +1087,16 @@ export function App() {
           <main className="flex-1 min-w-0 flex flex-col bg-[#09090B] lg:h-full">
             <header className="h-11 px-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0 bg-[#111113]/60">
               <div className="flex items-center gap-2.5 min-w-0">
+                <button
+                  type="button"
+                  onClick={() => setMobileDrawerOpen(true)}
+                  title="Open attempt list"
+                  aria-label="Open attempt list"
+                  className="lg:hidden inline-flex items-center gap-1 h-7 px-2 rounded bg-[#18181B] border border-white/[0.08] text-[11px] font-medium text-zinc-200 hover:text-white cursor-pointer"
+                >
+                  <PanelLeftOpen className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+                  <span>Lifts</span>
+                </button>
                 {railCollapsed && (
                   <button
                     type="button"
@@ -1162,6 +1196,44 @@ export function App() {
           </main>
         )}
       </div>
+
+      {mobileDrawerOpen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          aria-label="Attempt list drawer"
+          className="fixed inset-0 z-40 lg:hidden flex"
+        >
+          <div className="relative z-10 h-full animate-modal-enter">
+            <AttemptRail
+              variant="drawer"
+              lifts={lifts}
+              viewMode={railView}
+              activeId={activeLift?.id ?? null}
+              compareId={compareLift?.id ?? null}
+              backendHealthy={backendHealthy}
+              unitSystem={unitSystem}
+              velocityUnit={velocityUnit}
+              onChangeViewMode={setRailView}
+              onChangeUnitSystem={handleChangeUnitSystem}
+              onChangeVelocityUnit={handleChangeVelocityUnit}
+              onSelect={handleSelectAttempt}
+              onOpenUpload={() => {
+                setMobileDrawerOpen(false);
+                setUploadError(null);
+                setUploadOpen(true);
+              }}
+              onCollapse={() => setMobileDrawerOpen(false)}
+            />
+          </div>
+          <button
+            type="button"
+            aria-label="Close attempt list"
+            onClick={() => setMobileDrawerOpen(false)}
+            className="flex-1 bg-black/70 cursor-pointer"
+          />
+        </div>
+      )}
 
       <UploadModal
         isOpen={uploadOpen}

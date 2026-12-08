@@ -70,7 +70,8 @@ export function renderAngleOverlay({
 
   const scaleX = fittedWidth / coordW;
   const scaleY = fittedHeight / coordH;
-  const invScale = 1 / Math.max(0.01, (scaleX + scaleY) / 2);
+  const uiScale = Math.min(1, Math.max(0.72, fittedWidth / 280));
+  const invScale = uiScale / Math.max(0.01, (scaleX + scaleY) / 2);
 
   ctx.setTransform(dpr * scaleX, 0, 0, dpr * scaleY, 0, 0);
 

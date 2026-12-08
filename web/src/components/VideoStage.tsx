@@ -8,6 +8,8 @@ import {
 } from "react";
 import type { MutableRefObject, RefObject } from "react";
 import {
+  ChevronLeft,
+  ChevronRight,
   Crosshair,
   GitCompare,
   PanelLeftOpen,
@@ -58,11 +60,14 @@ interface VideoStageProps {
   isCalibrating: boolean;
   isRetracking: boolean;
   railCollapsed: boolean;
+  liftCount: number;
   compareActive: boolean;
   unitSystem: UnitSystem;
   velocityUnit: VelocityUnit;
   defaultPlateDiameterMm: number;
   onExpandRail: () => void;
+  onOpenMobileDrawer: () => void;
+  onStepLift: (delta: -1 | 1) => void;
   onSelectSingleAngle: (angleId: string) => void;
   onSelectDualPrimary: (angleId: string) => void;
   onToggleDual: () => void;
@@ -98,11 +103,14 @@ export function VideoStage({
   isCalibrating,
   isRetracking,
   railCollapsed,
+  liftCount,
   compareActive,
   unitSystem,
   velocityUnit,
   defaultPlateDiameterMm,
   onExpandRail,
+  onOpenMobileDrawer,
+  onStepLift,
   onSelectSingleAngle,
   onSelectDualPrimary,
   onToggleDual,
@@ -489,47 +497,77 @@ export function VideoStage({
 
   return (
     <main className="flex-1 min-w-0 flex flex-col bg-[#09090B] lg:h-full">
-      {/* Compact Single-Line Stage Header */}
-      <header className="h-11 px-3.5 border-b border-white/[0.08] flex items-center justify-between gap-3 shrink-0 bg-[#111113]/60">
-        <div className="flex items-center gap-2.5 min-w-0">
+      {/* Compact Stage Header (Mobile Drawer + Quick Nav + Angle Switcher) */}
+      <header className="min-h-11 px-2.5 sm:px-3.5 py-1.5 border-b border-white/[0.08] flex flex-wrap items-center justify-between gap-2 shrink-0 bg-[#111113]/60">
+        <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 flex-1">
+          <button
+            type="button"
+            onClick={onOpenMobileDrawer}
+            title="Open attempt list"
+            aria-label="Open attempt list"
+            className="lg:hidden inline-flex items-center gap-1 h-7 px-2 rounded bg-[#18181B] border border-white/[0.08] text-[11px] font-medium text-zinc-200 hover:text-white shrink-0 cursor-pointer"
+          >
+            <PanelLeftOpen className="w-3.5 h-3.5 text-zinc-400" strokeWidth={1.5} />
+            <span className="hidden sm:inline">Lifts</span>
+          </button>
           {railCollapsed && (
             <button
               type="button"
               onClick={onExpandRail}
               title="Show attempt rail"
               aria-label="Show attempt rail"
-              className="hidden lg:inline-flex items-center justify-center w-6 h-6 rounded text-zinc-400 hover:text-zinc-100 hover:bg-[#18181B] cursor-pointer"
+              className="hidden lg:inline-flex items-center justify-center w-6 h-6 rounded text-zinc-400 hover:text-zinc-100 hover:bg-[#18181B] cursor-pointer shrink-0"
             >
               <PanelLeftOpen className="w-3.5 h-3.5" strokeWidth={1.5} />
             </button>
+          )}
+          {liftCount > 1 && (
+            <div className="lg:hidden inline-flex items-center rounded bg-[#09090B] border border-white/[0.08] shrink-0">
+              <button
+                type="button"
+                onClick={() => onStepLift(-1)}
+                aria-label="Previous lift"
+                className="w-6 h-7 inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 cursor-pointer"
+              >
+                <ChevronLeft className="w-3.5 h-3.5" strokeWidth={1.6} />
+              </button>
+              <button
+                type="button"
+                onClick={() => onStepLift(1)}
+                aria-label="Next lift"
+                className="w-6 h-7 inline-flex items-center justify-center text-zinc-400 hover:text-zinc-100 border-l border-white/[0.08] cursor-pointer"
+              >
+                <ChevronRight className="w-3.5 h-3.5" strokeWidth={1.6} />
+              </button>
+            </div>
           )}
           <span
             className="w-1.5 h-1.5 rounded-full shrink-0"
             title={outcomeLabel(lift.outcome)}
             style={{ backgroundColor: outcomeColor(lift.outcome) }}
           />
-          <h2 className="text-[13px] font-semibold text-zinc-100 truncate">
+          <h2 className="text-[12px] sm:text-[13px] font-semibold text-zinc-100 truncate shrink-0 max-w-[130px] sm:max-w-[200px]">
             {lift.label}
           </h2>
-          <span className="text-zinc-600 text-xs">·</span>
-          <span className="text-[12px] font-mono tabular-nums text-zinc-200 shrink-0">
+          <span className="text-zinc-600 text-xs shrink-0">·</span>
+          <span className="text-[11px] sm:text-[12px] font-mono tabular-nums text-zinc-200 shrink-0">
             {formatLoad(lift.loadKg, unitSystem)}
           </span>
           {lift.rpe !== null && lift.rpe !== undefined && (
             <>
-              <span className="text-zinc-600 text-xs">·</span>
-              <span className="text-[12px] font-mono tabular-nums text-zinc-400 shrink-0">
+              <span className="hidden sm:inline text-zinc-600 text-xs shrink-0">·</span>
+              <span className="hidden sm:inline text-[12px] font-mono tabular-nums text-zinc-400 shrink-0">
                 RPE {formatRpe(lift.rpe)}
               </span>
             </>
           )}
-          <span className="hidden md:inline text-zinc-600 text-xs">·</span>
-          <span className="hidden md:inline text-[12px] text-zinc-400 truncate">
+          <span className="hidden xl:inline text-zinc-600 text-xs shrink-0">·</span>
+          <span className="hidden xl:inline text-[12px] text-zinc-400 truncate">
             {lift.sessionName}
           </span>
         </div>
 
-        <div className="flex items-center gap-2 shrink-0">
+        <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
           {hasMultiAngles && (
             <div
               role="group"
@@ -573,14 +611,14 @@ export function VideoStage({
           )}
 
           {liveSample && (
-            <span className="px-2 py-0.5 rounded text-[11px] font-mono tabular-nums bg-[#18181B] border border-white/[0.08] text-zinc-300">
+            <span className="hidden sm:inline-flex px-2 py-0.5 rounded text-[11px] font-mono tabular-nums bg-[#18181B] border border-white/[0.08] text-zinc-300">
               {phaseLabel(liveSample.phase)}
             </span>
           )}
           <button
             type="button"
             onClick={onToggleCompare}
-            className={`inline-flex items-center gap-1.5 h-7 px-2.5 rounded text-[11px] font-medium border cursor-pointer ${
+            className={`hidden md:inline-flex items-center gap-1.5 h-7 px-2.5 rounded text-[11px] font-medium border cursor-pointer ${
               compareActive
                 ? "bg-[#18181B] text-[#38BDF8] border-white/[0.16]"
                 : "bg-transparent text-zinc-400 hover:text-zinc-100 border-white/[0.08]"
@@ -593,9 +631,9 @@ export function VideoStage({
       </header>
 
       {/* Center Video + Pixel-Aligned 2D Bar Path Stage (Single or Synchronized Dual) */}
-      <div className="flex-1 min-h-[280px] relative bg-black overflow-hidden select-none">
+      <div className="stage-viewport-shell lg:flex-1 relative bg-black overflow-hidden select-none">
         {isDual && dualPair ? (
-          <div className="grid grid-cols-1 md:grid-cols-2 w-full h-full divide-y md:divide-y-0 md:divide-x divide-[#27272A]">
+          <div className="grid grid-cols-2 w-full h-full divide-x divide-[#27272A]">
             {dualPair.map((paneAngle) => {
               const isPanePrimary = paneAngle.angleId === activeAngle.angleId;
               return (
@@ -715,15 +753,15 @@ export function VideoStage({
       </div>
 
       {/* Tactile Transport & Overlay Controls Bar */}
-      <footer className="border-t border-white/[0.08] bg-[#111113] px-3.5 py-2 flex flex-col gap-2 shrink-0">
+      <footer className="border-t border-white/[0.08] bg-[#111113] px-2.5 sm:px-3.5 py-2 flex flex-col gap-2 shrink-0">
         {/* Precision Timeline Scrubber */}
-        <div className="flex items-center gap-3">
-          <span className="text-[11px] font-mono tabular-nums text-zinc-200 w-[52px] shrink-0">
+        <div className="flex items-center gap-2.5 sm:gap-3">
+          <span className="text-[11px] font-mono tabular-nums text-zinc-200 w-[48px] sm:w-[52px] shrink-0">
             {currentTime.toFixed(2)} s
           </span>
 
-          <div className="relative flex-1 h-4 flex items-center">
-            <div className="w-full h-1 rounded-full bg-zinc-800 relative overflow-hidden">
+          <div className="relative flex-1 h-7 sm:h-5 flex items-center">
+            <div className="w-full h-1.5 sm:h-1 rounded-full bg-zinc-800 relative overflow-hidden">
               <div
                 className="absolute top-0 bottom-0"
                 style={{
@@ -762,20 +800,20 @@ export function VideoStage({
             />
           </div>
 
-          <span className="text-[11px] font-mono tabular-nums text-zinc-500 shrink-0 text-right">
+          <span className="text-[10px] sm:text-[11px] font-mono tabular-nums text-zinc-500 shrink-0 text-right">
             F {String(currentFrameIdx).padStart(4, "0")}/{String(totalFrames).padStart(4, "0")}
           </span>
         </div>
 
-        {/* Single-Row Instrument Transport Controls */}
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1">
+        {/* Instrument Transport Controls + Scrollable Overlay Strip on Mobile */}
+        <div className="flex flex-col sm:flex-row sm:flex-wrap sm:items-center sm:justify-between gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-1">
             <button
               type="button"
               onClick={onTogglePlay}
               title={isPlaying ? "Pause (Space)" : "Play (Space)"}
               aria-label={isPlaying ? "Pause video" : "Play video"}
-              className="h-7 w-8 inline-flex items-center justify-center rounded bg-zinc-100 text-zinc-950 hover:bg-white active:scale-[0.98] cursor-pointer"
+              className="h-8 w-9 sm:h-7 sm:w-8 inline-flex items-center justify-center rounded bg-zinc-100 text-zinc-950 hover:bg-white active:scale-[0.98] cursor-pointer shrink-0"
             >
               {isPlaying ? (
                 <Pause className="w-3.5 h-3.5" strokeWidth={2} />
@@ -789,7 +827,7 @@ export function VideoStage({
               onClick={() => onStepFrame(-1)}
               title="Previous frame (Left Arrow)"
               aria-label="Step back 1 frame"
-              className="h-7 px-2 inline-flex items-center gap-1 rounded bg-[#09090B] hover:bg-[#18181B] border border-white/[0.08] text-[11px] font-mono tabular-nums text-zinc-300 cursor-pointer"
+              className="h-8 sm:h-7 px-2.5 sm:px-2 inline-flex items-center gap-1 rounded bg-[#09090B] hover:bg-[#18181B] border border-white/[0.08] text-[11px] font-mono tabular-nums text-zinc-300 cursor-pointer shrink-0"
             >
               <SkipBack className="w-3 h-3" strokeWidth={1.6} />
               <span>1f</span>
@@ -800,7 +838,7 @@ export function VideoStage({
               onClick={() => onStepFrame(1)}
               title="Next frame (Right Arrow)"
               aria-label="Step forward 1 frame"
-              className="h-7 px-2 inline-flex items-center gap-1 rounded bg-[#09090B] hover:bg-[#18181B] border border-white/[0.08] text-[11px] font-mono tabular-nums text-zinc-300 cursor-pointer"
+              className="h-8 sm:h-7 px-2.5 sm:px-2 inline-flex items-center gap-1 rounded bg-[#09090B] hover:bg-[#18181B] border border-white/[0.08] text-[11px] font-mono tabular-nums text-zinc-300 cursor-pointer shrink-0"
             >
               <span>1f</span>
               <SkipForward className="w-3 h-3" strokeWidth={1.6} />
@@ -810,7 +848,7 @@ export function VideoStage({
             <div
               role="group"
               aria-label="Playback speed"
-              className="ml-1 inline-flex items-center p-0.5 rounded-md bg-[#09090B] border border-white/[0.08]"
+              className="ml-auto sm:ml-1 inline-flex items-center p-0.5 rounded-md bg-[#09090B] border border-white/[0.08] shrink-0"
             >
               {SPEEDS.map((s) => {
                 const active = speed === s;
@@ -819,7 +857,7 @@ export function VideoStage({
                     key={s}
                     type="button"
                     onClick={() => onSetSpeed(s)}
-                    className={`px-2 h-6 rounded-[4px] text-[11px] font-mono tabular-nums cursor-pointer ${
+                    className={`px-2 h-7 sm:h-6 rounded-[4px] text-[11px] font-mono tabular-nums cursor-pointer ${
                       active
                         ? "bg-[#18181B] text-zinc-100"
                         : "text-zinc-500 hover:text-zinc-300"
@@ -830,13 +868,15 @@ export function VideoStage({
                 );
               })}
             </div>
+          </div>
 
+          <div className="flex items-center gap-1.5 overflow-x-auto no-scrollbar pb-0.5 sm:pb-0">
             <button
               type="button"
               onClick={onToggleLoopWindow}
               title="Loop active lift window (l)"
               aria-pressed={loopWindow}
-              className={`ml-1 h-7 px-2.5 inline-flex items-center gap-1.5 rounded text-[11px] font-medium border cursor-pointer ${
+              className={`h-7 px-2.5 inline-flex items-center gap-1.5 rounded text-[11px] font-medium border cursor-pointer shrink-0 ${
                 loopWindow
                   ? "bg-[#18181B] text-zinc-100 border-white/[0.20]"
                   : "bg-[#09090B] text-zinc-400 hover:text-zinc-200 border-white/[0.08]"
@@ -845,9 +885,7 @@ export function VideoStage({
               <Repeat className="w-3 h-3" strokeWidth={1.6} />
               <span>Lift Window</span>
             </button>
-          </div>
 
-          <div className="flex items-center gap-1.5">
             {(
               [
                 { key: "path", label: "Path" },
@@ -863,7 +901,7 @@ export function VideoStage({
                   type="button"
                   aria-pressed={active}
                   onClick={() => onToggleOverlay(key)}
-                  className={`h-7 px-2 rounded text-[11px] font-medium border cursor-pointer ${
+                  className={`h-7 px-2 rounded text-[11px] font-medium border cursor-pointer shrink-0 ${
                     active
                       ? "bg-[#18181B] text-zinc-100 border-white/[0.18]"
                       : "bg-transparent text-zinc-500 hover:text-zinc-300 border-white/[0.06]"
@@ -880,7 +918,7 @@ export function VideoStage({
               disabled={isRetracking}
               title={`Calibrate ${plateCompactLabel} plate radius (Shift+K)`}
               aria-pressed={isCalibrating}
-              className={`ml-1 h-7 px-2.5 inline-flex items-center gap-1.5 rounded text-[11px] font-medium border cursor-pointer ${
+              className={`h-7 px-2.5 inline-flex items-center gap-1.5 rounded text-[11px] font-medium border cursor-pointer shrink-0 ${
                 isCalibrating
                   ? "bg-[#F59E0B] text-zinc-950 border-[#F59E0B]"
                   : "bg-[#09090B] text-zinc-200 hover:bg-[#18181B] border-white/[0.12]"

@@ -161,42 +161,44 @@ export function TelemetryDeck({
     >
       {/* Headline Metric Strip (3-column hairline strip, zero card boxes) */}
       <div className="grid grid-cols-3 divide-x divide-white/[0.08] border-b border-white/[0.08] shrink-0">
-        <div className="px-3.5 py-3">
-          <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-500">
-            Mean Concentric
+        <div className="px-2.5 sm:px-3.5 py-2.5 sm:py-3">
+          <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-500 truncate">
+            <span className="sm:hidden">Mean Vel</span>
+            <span className="hidden sm:inline">Mean Concentric</span>
           </div>
           <div className="mt-1 flex items-baseline gap-1 font-mono tabular-nums">
             <span
-              className="text-[20px] font-semibold tracking-tight leading-none"
+              className="text-[17px] sm:text-[20px] font-semibold tracking-tight leading-none"
               style={{ color: mcvColor }}
             >
               {formatVelocity(m.meanConcentricVelMs, velocityUnit)}
             </span>
-            <span className="text-[11px] text-zinc-500">{velocityUnit}</span>
+            <span className="text-[10px] sm:text-[11px] text-zinc-500">{velocityUnit}</span>
           </div>
         </div>
 
-        <div className="px-3.5 py-3">
-          <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-500">
-            Concentric Time
+        <div className="px-2.5 sm:px-3.5 py-2.5 sm:py-3">
+          <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-500 truncate">
+            <span className="sm:hidden">Concentric</span>
+            <span className="hidden sm:inline">Concentric Time</span>
           </div>
           <div className="mt-1 flex items-baseline gap-1 font-mono tabular-nums">
-            <span className="text-[20px] font-semibold tracking-tight leading-none text-zinc-100">
+            <span className="text-[17px] sm:text-[20px] font-semibold tracking-tight leading-none text-zinc-100">
               {m.concentricDurationSec.toFixed(2)}
             </span>
-            <span className="text-[11px] text-zinc-500">s</span>
+            <span className="text-[10px] sm:text-[11px] text-zinc-500">s</span>
           </div>
         </div>
 
-        <div className="px-3.5 py-3">
-          <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-500">
+        <div className="px-2.5 sm:px-3.5 py-2.5 sm:py-3">
+          <div className="text-[10px] font-medium uppercase tracking-[0.06em] text-zinc-500 truncate">
             Max Drift
           </div>
           <div className="mt-1 flex items-baseline gap-1 font-mono tabular-nums">
-            <span className="text-[20px] font-semibold tracking-tight leading-none text-zinc-100">
+            <span className="text-[17px] sm:text-[20px] font-semibold tracking-tight leading-none text-zinc-100">
               {formatDistanceValue(m.maxHorizDriftCm, unitSystem)}
             </span>
-            <span className="text-[11px] text-zinc-500">{distUnit}</span>
+            <span className="text-[10px] sm:text-[11px] text-zinc-500">{distUnit}</span>
           </div>
         </div>
       </div>

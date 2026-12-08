@@ -62,12 +62,39 @@ body,
   background: rgba(255, 255, 255, 0.22);
 }
 
+/* Hide scrollbars on horizontal touch strips while preserving scroll */
+.no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Explicit viewport height on mobile portrait & short landscape so video panes never collapse */
+.stage-viewport-shell {
+  height: clamp(300px, 56dvh, 660px);
+}
+@media (max-height: 520px) and (max-width: 1023px) {
+  .stage-viewport-shell {
+    height: calc(100dvh - 116px);
+    min-height: 230px;
+  }
+}
+@media (min-width: 1024px) {
+  .stage-viewport-shell {
+    height: auto;
+    min-height: 280px;
+  }
+}
+
 /* Custom keyboard-accessible precision scrubber */
 input[type="range"].studio-scrubber {
   -webkit-appearance: none;
   appearance: none;
   background: transparent;
   cursor: pointer;
+  touch-action: none;
 }
 input[type="range"].studio-scrubber:focus-visible {
   outline: none;
@@ -96,4 +123,17 @@ input[type="range"].studio-scrubber::-moz-range-thumb {
   border-radius: 2px;
   background: #f4f4f5;
   border: 1px solid #09090b;
+}
+@media (pointer: coarse) {
+  input[type="range"].studio-scrubber::-webkit-slider-thumb {
+    width: 16px;
+    height: 22px;
+    margin-top: -9px;
+    border-radius: 3px;
+  }
+  input[type="range"].studio-scrubber::-moz-range-thumb {
+    width: 16px;
+    height: 22px;
+    border-radius: 3px;
+  }
 }

@@ -1,4 +1,4 @@
-import { PanelLeftClose, Upload } from "lucide-react";
+import { PanelLeftClose, Upload, X } from "lucide-react";
 import type {
   LiftSummary,
   RailViewMode,
@@ -28,6 +28,7 @@ interface AttemptRailProps {
   backendHealthy: boolean | null;
   unitSystem: UnitSystem;
   velocityUnit: VelocityUnit;
+  variant?: "sidebar" | "drawer";
   onChangeViewMode: (mode: RailViewMode) => void;
   onChangeUnitSystem: (unit: UnitSystem) => void;
   onChangeVelocityUnit: (unit: VelocityUnit) => void;
@@ -56,6 +57,7 @@ export function AttemptRail({
   backendHealthy,
   unitSystem,
   velocityUnit,
+  variant = "sidebar",
   onChangeViewMode,
   onChangeUnitSystem,
   onChangeVelocityUnit,
@@ -63,6 +65,7 @@ export function AttemptRail({
   onOpenUpload,
   onCollapse,
 }: AttemptRailProps) {
+  const isDrawer = variant === "drawer";
   let globalIdx = 0;
 
   const liftGrouped = orderLiftsByGroup(lifts);
@@ -152,7 +155,11 @@ export function AttemptRail({
   return (
     <aside
       aria-label="Attempt list"
-      className="w-full lg:w-[248px] shrink-0 bg-[#111113] border-b lg:border-b-0 lg:border-r border-white/[0.08] flex flex-col max-h-[300px] lg:max-h-none lg:h-full"
+      className={
+        isDrawer
+          ? "w-[min(86vw,312px)] max-w-full h-full bg-[#111113] border-r border-white/[0.10] flex flex-col shadow-2xl"
+          : "hidden lg:flex w-[248px] shrink-0 bg-[#111113] border-r border-white/[0.08] flex-col h-full"
+      }
     >
       <div className="h-11 px-3 border-b border-white/[0.08] flex items-center justify-between gap-2 shrink-0">
         <div className="flex items-center gap-2 min-w-0">
@@ -187,15 +194,27 @@ export function AttemptRail({
             <Upload className="w-3 h-3" strokeWidth={1.6} />
             <span>Upload clip</span>
           </button>
-          <button
-            type="button"
-            onClick={onCollapse}
-            title="Collapse attempt rail"
-            aria-label="Collapse attempt rail"
-            className="hidden lg:inline-flex items-center justify-center w-6 h-6 rounded text-zinc-400 hover:text-zinc-100 hover:bg-[#18181B] transition-colors duration-100 cursor-pointer"
-          >
-            <PanelLeftClose className="w-3.5 h-3.5" strokeWidth={1.5} />
-          </button>
+          {isDrawer ? (
+            <button
+              type="button"
+              onClick={onCollapse}
+              title="Close attempt list"
+              aria-label="Close attempt list"
+              className="inline-flex items-center justify-center w-7 h-7 rounded text-zinc-400 hover:text-zinc-100 hover:bg-[#18181B] transition-colors duration-100 cursor-pointer"
+            >
+              <X className="w-4 h-4" strokeWidth={1.5} />
+            </button>
+          ) : (
+            <button
+              type="button"
+              onClick={onCollapse}
+              title="Collapse attempt rail"
+              aria-label="Collapse attempt rail"
+              className="hidden lg:inline-flex items-center justify-center w-6 h-6 rounded text-zinc-400 hover:text-zinc-100 hover:bg-[#18181B] transition-colors duration-100 cursor-pointer"
+            >
+              <PanelLeftClose className="w-3.5 h-3.5" strokeWidth={1.5} />
+            </button>
+          )}
         </div>
       </div>
 

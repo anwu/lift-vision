@@ -108,12 +108,12 @@ export function AngleViewport({
   const fitted = useMemo(() => {
     const aspectW = naturalDims?.w || coordW;
     const aspectH = naturalDims?.h || coordH;
-    const availW = Math.max(120, containerSize.width - 12);
-    const availH = Math.max(120, containerSize.height - 12);
+    const availW = Math.max(40, containerSize.width - 8);
+    const availH = Math.max(40, containerSize.height - 8);
     const scale = Math.min(availW / aspectW, availH / aspectH);
     return {
-      width: Math.max(120, Math.floor(aspectW * scale)),
-      height: Math.max(120, Math.floor(aspectH * scale)),
+      width: Math.max(1, Math.floor(aspectW * scale)),
+      height: Math.max(1, Math.floor(aspectH * scale)),
     };
   }, [containerSize, naturalDims, coordW, coordH]);
 
@@ -227,13 +227,13 @@ export function AngleViewport({
               ? `${angle.angleLabel} drives Telemetry and Velocity Chart`
               : `Click to drive Telemetry and Velocity Chart from ${angle.angleLabel}`
           }
-          className={`h-8 px-3 border-b border-white/[0.06] flex items-center justify-between gap-2 text-left shrink-0 cursor-pointer ${
+          className={`h-7 sm:h-8 px-2 sm:px-3 border-b border-white/[0.06] flex items-center justify-between gap-1.5 sm:gap-2 text-left shrink-0 cursor-pointer ${
             isPrimary
               ? "bg-[#18181B] text-zinc-100"
               : "bg-[#111113]/60 text-zinc-400 hover:bg-[#18181B]/60 hover:text-zinc-200"
           }`}
         >
-          <div className="flex items-center gap-2 min-w-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
             <span
               className={`w-1.5 h-1.5 rounded-full shrink-0 ${
                 isPrimary ? "bg-zinc-100" : "bg-zinc-700"
@@ -243,18 +243,18 @@ export function AngleViewport({
               {angle.angleLabel}
             </span>
             {isPrimary && (
-              <span className="text-[10px] font-mono text-zinc-400 shrink-0">
+              <span className="hidden sm:inline text-[10px] font-mono text-zinc-400 shrink-0">
                 Telemetry
               </span>
             )}
           </div>
-          <div className="flex items-center gap-2 text-[10px] font-mono tabular-nums shrink-0">
+          <div className="flex items-center gap-1.5 sm:gap-2 text-[10px] font-mono tabular-nums shrink-0">
             {paneSample && (
               <span style={{ color: velocityColor(paneSample.vyMs, paneSample.phase) }}>
                 {formatVelocityWithUnit(paneSample.vyMs, velocityUnit, 2, true)}
               </span>
             )}
-            <span className="text-zinc-500">{displayTime.toFixed(2)} s</span>
+            <span className="hidden sm:inline text-zinc-500">{displayTime.toFixed(2)} s</span>
           </div>
         </button>
       )}
