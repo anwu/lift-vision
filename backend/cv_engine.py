@@ -594,7 +594,64 @@ def _link_tracks(
             if cidx not in used_cands:
                 tracks.append([(fidx, t, c)])
 
-    return tracks
+    return _stitch_colocated_tracks(tracks)
+
+
+def _stitch_colocated_tracks(
+    tracks: list[list[tuple[int, float, PlateCandidate]]],
+) -> list[list[tuple[int, float, PlateCandidate]]]:
+    """Merge sequential non-overlapping tracks of the same plate across brief flickers or top pauses."""
+    if len(tracks) <= 1:
+        return tracks
+
+    stitched: list[list[tuple[int, float, PlateCandidate]]] = [
+        list(trk) for trk in sorted((t for t in tracks if t), key=lambda tr: tr[0][1])
+    ]
+    merged = True
+    while merged:
+        merged = False
+        for i in range(len(stitched)):
+            trk_a = stitched[i]
+            if len(trk_a) < 4:
+                continue
+            end_t = trk_a[-1][1]
+            end_x = trk_a[-1][2].cx
+            med_r_a = float(np.median([p[2].r_maj for p in trk_a]))
+            med_x_a = float(np.median([p[2].cx for p in trk_a]))
+
+            best_j = -1
+            best_cost = float("inf")
+            for j in range(i + 1, len(stitched)):
+                trk_b = stitched[j]
+                if len(trk_b) < 4:
+                    continue
+                start_t = trk_b[0][1]
+                dt = start_t - end_t
+                if dt <= 0.0:
+                    continue
+                if dt > 3.5:
+                    break
+                med_r_b = float(np.median([p[2].r_maj for p in trk_b]))
+                r_ratio = med_r_b / max(1.0, med_r_a)
+                if not (0.80 <= r_ratio <= 1.25):
+                    continue
+                med_x_b = float(np.median([p[2].cx for p in trk_b]))
+                max_r = max(med_r_a, med_r_b)
+                lane_dx = abs(med_x_b - med_x_a)
+                seam_dx = abs(trk_b[0][2].cx - end_x)
+                if lane_dx <= 1.15 * max_r and seam_dx <= 1.45 * max_r:
+                    cost = dt * 30.0 + lane_dx + 0.5 * seam_dx
+                    if cost < best_cost:
+                        best_cost = cost
+                        best_j = j
+
+            if best_j >= 0:
+                stitched[i].extend(stitched[best_j])
+                stitched.pop(best_j)
+                merged = True
+                break
+
+    return stitched
 
 
 def _robust_median_smooth(arr: np.ndarray, k: int = 5) -> np.ndarray:
@@ -1896,8 +1953,15 @@ def retrack_lift_manual(
     seed_t = float(pts_arr[seed_frame])
 
     explicit_window = window_start_sec is not None and window_end_sec is not None
-    w_start = window_start_sec if window_start_sec is not None else max(0.0, seed_t - 7.0)
-    w_end = window_end_sec if window_end_sec is not None else min(meta.duration, seed_t + 8.0)
+    if explicit_window:
+        w_start = float(window_start_sec)  # type: ignore[arg-type]
+        w_end = float(window_end_sec)  # type: ignore[arg-type]
+    elif meta.duration <= 40.0:
+        w_start = 0.0
+        w_end = float(meta.duration)
+    else:
+        w_start = max(0.0, seed_t - 15.0)
+        w_end = min(meta.duration, seed_t + 15.0)
     if w_end <= w_start:
         w_end = min(meta.duration, w_start + 2.0)
 
